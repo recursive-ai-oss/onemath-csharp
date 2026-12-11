@@ -1,0 +1,9 @@
+# The determinism promise
+
+**Across platforms.** A result depends only on its inputs: not on the OS, the CPU or its features (SIMD or scalar, with or without FMA hardware), the runtime version, the JIT tier, NativeAOT or WebAssembly, or the thread count. Only IEEE-exact `+ - * /` and `sqrt` decide a result; every other function is implemented in the library. It never calls `Math.Sin` and friends and never uses fused multiply-add; a banned-symbol analyzer ([BannedSymbols.txt](../BannedSymbols.txt)) enforces this at build time.
+
+**Across versions.** Within a major version, every release gives the same bits for the same inputs: no 1.x minor or patch release changes the result of any existing function, type or predicate. A change that would alter an existing result, even a more accurate one, either ships as a new member that leaves the old one as it was, or waits for the next major version and is listed in the changelog. Members added in a minor release then keep their results for the rest of that major version. So a deterministic host can update within 1.x without breaking replays, saved games or lockstep peers that run a different 1.x release.
+
+**How it is tested.** A hash matrix: [tools/HashMatrix](../tools/HashMatrix) runs fixed scenarios and writes a SHA-256 manifest, and the manifests must be equal across x64 JIT, scalar (`DOTNET_EnableHWIntrinsic=0`), `DOTNET_EnableAVX2=0`, one thread and all cores, NativeAOT, browser-wasm (interpreted and AOT-compiled) and osx-arm64. Across versions, every line of the previous release's manifest must appear unchanged in the next release's; a minor release may only add lines. Details in [hash-matrix.md](hash-matrix.md).
+
+**Platforms.** `net10.0` on Linux (x64, arm64), macOS (arm64), Windows (x64) and browser-wasm. CI builds and tests on the four native targets, publishes a NativeAOT app with warnings as errors, and compares the hash-matrix manifest on WebAssembly.
