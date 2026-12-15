@@ -1,5 +1,7 @@
 # OneMath
 
+[Website](https://recursiveai.org/onemath/) · [Docs](https://recursiveai.org/onemath/docs/) · [Cookbook](https://recursiveai.org/onemath/cookbook/)
+
 **Deterministic math for .NET: vectors, matrices, quaternions, correctly
 rounded functions and exact geometric predicates that give the same bits on
 every OS, CPU, runtime, WebAssembly mode and thread count.** `Math.Sin` and
